@@ -1,0 +1,5 @@
+# JitPack builds the library from a tag: com.github.bearsoupapp:bearsoup-android:<tag>
+jdk:
+  - openjdk21
+install:
+  - ./gradlew :bearsoup:publishToMavenLocal -x test
