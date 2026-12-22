@@ -30,7 +30,7 @@ In your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.bearsoupapp:bearsoup-android:0.1.0")
+    implementation("com.github.bearsoupapp:bearsoup-android:0.1.1")
 }
 ```
 

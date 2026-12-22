@@ -55,6 +55,15 @@ internal class ChatSession(private val app: Context, val address: ChatAddress) {
     /** The page loaded and answered: the screen hides its spinner. */
     var onReadyChange: ((Boolean) -> Unit)? = null
 
+    /** The page is dark: the screen matches it, with light icons on the bars. */
+    var isDark = false
+        private set(value) {
+            field = value
+            onThemeChange?.invoke(value)
+        }
+
+    var onThemeChange: ((Boolean) -> Unit)? = null
+
     /** Where things that need a screen go: the file picker. */
     var screen: ChatActivity? = null
 
@@ -165,6 +174,7 @@ internal class ChatSession(private val app: Context, val address: ChatAddress) {
                 if (message.known) putBoolean(knownKey, true) else remove(knownKey)
             }.apply()
             is PageMessage.Warning -> Log.w(TAG, "[Bearsoup] ${explain(message.text)}")
+            is PageMessage.Theme -> isDark = message.isDark
             is PageMessage.File -> openOutside(message.url)
             null -> Unit
         }

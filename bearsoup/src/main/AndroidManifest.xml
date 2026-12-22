@@ -9,7 +9,7 @@
             android:name="app.bearsoup.sdk.ChatActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
             android:exported="false"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:theme="@style/Bearsoup.Chat"
             android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

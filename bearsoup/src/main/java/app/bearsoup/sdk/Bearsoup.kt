@@ -30,7 +30,7 @@ import java.util.concurrent.CopyOnWriteArraySet
  * Call it from the main thread; push methods can be called from any thread.
  */
 object Bearsoup {
-    const val VERSION = "0.1.0"
+    const val VERSION = "0.1.1"
 
     /** The notification channel replies arrive on. Created by [showNotification]. */
     const val NOTIFICATION_CHANNEL = "bearsoup"

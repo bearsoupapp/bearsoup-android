@@ -18,7 +18,11 @@ import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+
+/** #1c1917, as in the page's stylesheet. */
+private const val DARK = 0xFF1C1917.toInt()
 
 /**
  * The chat screen: the session's WebView, with a spinner until it loads. The
@@ -27,6 +31,7 @@ import androidx.core.view.WindowInsetsCompat
  */
 class ChatActivity : ComponentActivity() {
     private var session: ChatSession? = null
+    private lateinit var root: FrameLayout
     private lateinit var container: FrameLayout
     private lateinit var spinner: ProgressBar
     private var pendingFiles: ValueCallback<Array<Uri>>? = null
@@ -37,7 +42,8 @@ class ChatActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The page draws its own header: dark icons on it, edge to edge.
+        // The page draws its own header, edge to edge. The icons on the bars
+        // follow its theme, in paint().
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
@@ -50,10 +56,9 @@ class ChatActivity : ComponentActivity() {
         }
         this.session = session
 
-        container = FrameLayout(this).apply { setBackgroundColor(Color.WHITE) }
+        container = FrameLayout(this)
         spinner = ProgressBar(this).apply { isIndeterminate = true }
-        val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.WHITE)
+        root = FrameLayout(this).apply {
             addView(container, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             addView(spinner, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
         }
@@ -81,7 +86,18 @@ class ChatActivity : ComponentActivity() {
         container.addView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         session.onReadyChange = { ready -> spinner.visibility = if (ready) View.GONE else View.VISIBLE }
         session.onClose = { finish() }
+        session.onThemeChange = ::paint
+        paint(session.isDark)
         spinner.visibility = if (session.isReady) View.GONE else View.VISIBLE
+    }
+
+    /** Around the page: its own background, and icons that show up on it. */
+    private fun paint(isDark: Boolean) {
+        root.setBackgroundColor(if (isDark) DARK else Color.WHITE)
+        WindowCompat.getInsetsController(window, root).apply {
+            isAppearanceLightStatusBars = !isDark
+            isAppearanceLightNavigationBars = !isDark
+        }
     }
 
     internal fun chooseFiles(callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
@@ -103,6 +119,7 @@ class ChatActivity : ComponentActivity() {
             if (session.screen == this) {
                 session.onReadyChange = null
                 session.onClose = null
+                session.onThemeChange = null
                 session.attach(null)
             }
             if (isFinishing) session.didDismiss()

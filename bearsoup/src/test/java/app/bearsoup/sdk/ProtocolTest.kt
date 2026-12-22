@@ -53,6 +53,8 @@ class ProtocolTest {
             PageMessage.File("https://acme.bearsoup.app/api/files/x"),
             PageMessage.read("""{"bearsoup":"file","data":"https://acme.bearsoup.app/api/files/x"}"""),
         )
+        assertEquals(PageMessage.Theme(isDark = true), PageMessage.read("""{"bearsoup":"theme","data":"dark"}"""))
+        assertNull(PageMessage.read("""{"bearsoup":"theme","data":"sepia"}"""))
         assertNull(PageMessage.read("""{"bearsoup":"file","data":"javascript:alert(1)"}"""))
         assertNull(PageMessage.read("""{"bearsoup":"unread","data":"2"}"""))
         assertNull(PageMessage.read("""{"bearsoup":"eval","data":"x"}"""))

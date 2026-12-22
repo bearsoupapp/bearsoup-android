@@ -92,6 +92,8 @@ internal sealed interface PageMessage {
     /** Has chatted on this device: worth loading the chat on the next launch. */
     data class Known(val known: Boolean) : PageMessage
     data class Warning(val text: String) : PageMessage
+    /** Whether the page is dark, for the system bars around it. */
+    data class Theme(val isDark: Boolean) : PageMessage
     /** An attachment to open outside: a short-lived link the page asked for. */
     data class File(val url: String) : PageMessage
 
@@ -108,6 +110,7 @@ internal sealed interface PageMessage {
                     ?.let { Unread(it.toInt().coerceAtLeast(0)) }
                 "known" -> (data as? Boolean)?.let { Known(it) }
                 "warning" -> (data as? String)?.let { Warning(it.take(100)) }
+                "theme" -> if (data == "dark" || data == "light") Theme(data == "dark") else null
                 "file" -> (data as? String)
                     ?.takeIf { Regex("^https?://", RegexOption.IGNORE_CASE).containsMatchIn(it) }
                     ?.let { File(it) }
